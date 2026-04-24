@@ -30,8 +30,13 @@ export default function InviteModal({ inviteCode, onClose }: Props) {
         </div>
 
         <p className="mb-4 text-sm text-zinc-500">
-          Compartilhe este link com seus amigos para eles entrarem na viagem:
+          Compartilhe o link ou o código com seus amigos para eles entrarem na viagem:
         </p>
+
+        <div className="mb-4 flex items-center justify-center gap-2 rounded-lg bg-zinc-100 px-4 py-3">
+          <span className="text-xs font-medium text-zinc-500 uppercase">Código:</span>
+          <span className="text-lg font-bold tracking-widest text-zinc-900">{inviteCode}</span>
+        </div>
 
         <div className="flex flex-col sm:flex-row gap-2">
           <input
