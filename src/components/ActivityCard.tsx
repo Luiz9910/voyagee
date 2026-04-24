@@ -14,6 +14,8 @@ import {
   ChevronDown,
   ChevronUp,
   ExternalLink,
+  ArrowUp,
+  ArrowDown,
 } from "lucide-react";
 import { getCategoryColor, getGoogleMapsDirectionsUrl } from "@/lib/utils";
 
@@ -45,6 +47,10 @@ interface Props {
   stayLng: number | null;
   canEdit: boolean;
   onDelete: (id: string) => void;
+  onMoveUp?: () => void;
+  onMoveDown?: () => void;
+  isFirst?: boolean;
+  isLast?: boolean;
 }
 
 function getPlaceEmbedUrl(name: string, lat: number, lng: number) {
@@ -64,7 +70,7 @@ function getStreetViewUrl(lat: number, lng: number) {
   return `https://maps.google.com/maps?cbll=${lat},${lng}&layer=c&cbp=11,0,0,0,0&output=embed`;
 }
 
-export default function ActivityCard({ activity, stayLat, stayLng, canEdit, onDelete }: Props) {
+export default function ActivityCard({ activity, stayLat, stayLng, canEdit, onDelete, onMoveUp, onMoveDown, isFirst, isLast }: Props) {
   const [expanded, setExpanded] = useState(false);
   const [viewMode, setViewMode] = useState<"place" | "route" | "photos">("place");
   const colorClass = getCategoryColor(activity.category);
@@ -166,12 +172,30 @@ export default function ActivityCard({ activity, stayLat, stayLng, canEdit, onDe
           )}
 
           {canEdit && (
-            <button
-              onClick={() => onDelete(activity.id)}
-              className="ml-auto flex items-center justify-center rounded-lg w-8 h-8 text-zinc-400 transition hover:bg-red-50 hover:text-red-600 active:bg-red-100 sm:opacity-0 sm:group-hover:opacity-100"
-            >
-              <Trash2 className="h-4 w-4" />
-            </button>
+            <div className="ml-auto flex items-center gap-1">
+              <button
+                onClick={onMoveUp}
+                disabled={isFirst}
+                className="flex items-center justify-center rounded-lg w-8 h-8 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-600 active:bg-zinc-200 disabled:opacity-30 disabled:pointer-events-none"
+                title="Mover para cima"
+              >
+                <ArrowUp className="h-4 w-4" />
+              </button>
+              <button
+                onClick={onMoveDown}
+                disabled={isLast}
+                className="flex items-center justify-center rounded-lg w-8 h-8 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-600 active:bg-zinc-200 disabled:opacity-30 disabled:pointer-events-none"
+                title="Mover para baixo"
+              >
+                <ArrowDown className="h-4 w-4" />
+              </button>
+              <button
+                onClick={() => onDelete(activity.id)}
+                className="flex items-center justify-center rounded-lg w-8 h-8 text-zinc-400 transition hover:bg-red-50 hover:text-red-600 active:bg-red-100"
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
+            </div>
           )}
         </div>
       </div>

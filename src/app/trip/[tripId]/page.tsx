@@ -122,6 +122,35 @@ export default function TripPage(props: { params: Promise<{ tripId: string }> })
     fetchTrip();
   }
 
+  async function moveActivity(dayId: string, activities: Activity[], fromIndex: number, toIndex: number) {
+    if (toIndex < 0 || toIndex >= activities.length) return;
+
+    const reordered = [...activities];
+    const [moved] = reordered.splice(fromIndex, 1);
+    reordered.splice(toIndex, 0, moved);
+
+    const updates = reordered.map((a, i) => ({ id: a.id, priority: i + 1 }));
+
+    // Optimistic update
+    setTrip((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        days: prev.days.map((d) =>
+          d.id === dayId
+            ? { ...d, activities: reordered.map((a, i) => ({ ...a, priority: i + 1 })) }
+            : d
+        ),
+      };
+    });
+
+    await fetch(`/api/trips/${tripId}/days/${dayId}/reorder`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(updates),
+    });
+  }
+
   const canEdit = trip?.userRole === "owner" || trip?.userRole === "editor";
 
   if (status === "loading" || loading) {
@@ -278,7 +307,7 @@ export default function TripPage(props: { params: Promise<{ tripId: string }> })
                   </p>
                 ) : (
                   <div className="space-y-3">
-                    {day.activities.map((activity) => (
+                    {day.activities.map((activity, index) => (
                       <ActivityCard
                         key={activity.id}
                         activity={activity}
@@ -286,6 +315,10 @@ export default function TripPage(props: { params: Promise<{ tripId: string }> })
                         stayLng={trip.stayLng}
                         canEdit={!!canEdit}
                         onDelete={(id) => deleteActivity(day.id, id)}
+                        onMoveUp={() => moveActivity(day.id, day.activities, index, index - 1)}
+                        onMoveDown={() => moveActivity(day.id, day.activities, index, index + 1)}
+                        isFirst={index === 0}
+                        isLast={index === day.activities.length - 1}
                       />
                     ))}
                   </div>
