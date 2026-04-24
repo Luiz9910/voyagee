@@ -1,0 +1,88 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String
+  email     String   @unique
+  password  String
+  avatar    String?
+  createdAt DateTime @default(now())
+
+  trips        TripMember[]
+  createdTrips Trip[]
+}
+
+model Trip {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  destination String
+  description String?
+  coverImage  String?
+  startDate   DateTime?
+  stayAddress String?
+  stayLat     Float?
+  stayLng     Float?
+  inviteCode  String    @unique @default(cuid())
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  creatorId String @db.ObjectId
+  creator   User   @relation(fields: [creatorId], references: [id])
+
+  members TripMember[]
+  days    TripDay[]
+}
+
+model TripMember {
+  id       String   @id @default(auto()) @map("_id") @db.ObjectId
+  role     String   @default("viewer")
+  joinedAt DateTime @default(now())
+
+  userId String @db.ObjectId
+  user   User   @relation(fields: [userId], references: [id])
+
+  tripId String @db.ObjectId
+  trip   Trip   @relation(fields: [tripId], references: [id])
+
+  @@unique([userId, tripId])
+}
+
+model TripDay {
+  id        String    @id @default(auto()) @map("_id") @db.ObjectId
+  dayNumber Int
+  date      DateTime?
+  title     String?
+  createdAt DateTime  @default(now())
+
+  tripId String @db.ObjectId
+  trip   Trip   @relation(fields: [tripId], references: [id])
+
+  activities Activity[]
+
+  @@unique([tripId, dayNumber])
+}
+
+model Activity {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  placeName   String
+  description String?
+  time        String
+  priority    Int      @default(0)
+  address     String?
+  lat         Float?
+  lng         Float?
+  category    String   @default("other")
+  createdAt   DateTime @default(now())
+
+  dayId String  @db.ObjectId
+  day   TripDay @relation(fields: [dayId], references: [id])
+}
